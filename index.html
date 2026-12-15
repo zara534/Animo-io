@@ -67,7 +67,7 @@ d.innerHTML='<style>'+
 '@media (prefers-reduced-motion:reduce){#spl,#spl *,#spl:before,.an-st:before{animation:none!important}#spl:before{opacity:1}.an-st:before{opacity:.55}.an-f1{opacity:1;transform:none}.an-f2{opacity:.5;transform:none}.an-f3{opacity:.24;transform:none}.an-tri{transform:scale(1)}.an-sh{display:none}.an-l>span{transform:none}.an-g{opacity:1;transform:none}.an-p i{transform:scaleX(1)}}</style>'+
 '<div class="an-st">'+(LOGO?'':'<div class="an-sd"></div>')+big+'</div><div class="an-t" aria-label="Animo">'+L+'</div><div class="an-g">Draw it. Rig it. Bring it to life.</div><div class="an-p"><i></i></div>';
 document.documentElement.appendChild(d);
-var t0=0,gone=0;function out(){if(gone)return;gone=1;document.documentElement.classList.add('ready');d.classList.add('out');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
+var t0=0,gone=0;function out(){if(gone)return;gone=1;try{window.__anBootSync&&window.__anBootSync()}catch(e){}document.documentElement.classList.add('ready');d.classList.add('out');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
 function chk(){if(gone)return;var el=Date.now()-t0;if((el>=1600&&document.documentElement.classList.contains('ready'))||el>=3400)out();else setTimeout(chk,120)}
 var st0=function(){if(t0)return;t0=Date.now();setTimeout(chk,1600)};requestAnimationFrame(function(){requestAnimationFrame(st0)});setTimeout(st0,250);setTimeout(out,3800);d.addEventListener('pointerdown',function(){out()});
 })();
@@ -82,7 +82,7 @@ var st0=function(){if(t0)return;t0=Date.now();setTimeout(chk,1600)};requestAnima
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
-<title>Animo</title><style>html:not(.ready) body{opacity:0}body{transition:opacity .25s}body:not(.tlo) .tp,nav.tabs{display:none!important}</style><script>setTimeout(function(){document.documentElement.classList.add("ready")},window.AN_SKIP?800:1600)</script>
+<title>Animo</title><style>html:not(.ready) body{opacity:0}body{transition:opacity .25s}body:not(.tlo) .tp,nav.tabs{display:none!important}</style><script>setTimeout(function(){try{window.__anBootSync&&window.__anBootSync()}catch(e){}document.documentElement.classList.add("ready")},window.AN_SKIP?800:1600)</script>
 <style>
 :root{--bg:#eef0f4;--pn:#fff;--p2:#f1f3f7;--ln:#d9dde5;--fg:#16181d;--mu:#6b7384;--ac:#3a6df0;--or:#e8940c;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1014;--pn:#161a21;--p2:#1e232c;--ln:#2a303b;--fg:#e9ebf1;--mu:#8a93a5;--ac:#6b95ff;--or:#f2a516;color-scheme:dark}}
@@ -3169,9 +3169,11 @@ function bt(){grp.innerHTML='';grp.appendChild(tlBtn());grp.appendChild(document
  seq.forEach(t=>{if(!t){grp.appendChild(document.createElement('i'));return}const k=t.dataset.t,nm=NM[k]||clean(t),b=document.createElement('button'),ik=IC[k]||IC[({shots:'sh',captions:'cp'})[nm.toLowerCase()]]||IC.x;b.dataset.t=k;b.innerHTML=sv(ik)+'<span>'+nm+'</span>';
   b.onclick=()=>{const act=nav.querySelector('.tab.on'),sh=document.body.classList.contains('sheet'),re=k==='cut'||k==='dr';if(act===t&&sh){shut();return}if(act===t&&!sh&&!re){document.body.classList.add('sheet');return}t.click();document.body.classList.add('sheet')};grp.appendChild(b)})}
 let lt='';
-setInterval(()=>{const ts=tabs();if(grp.dataset.n!=ts.length){grp.dataset.n=ts.length;bt()}const on=nav.querySelector('.tab.on');if(!on)return;const sh=document.body.classList.contains('sheet'),k=on.dataset.t;
+function syncDock(){const ts=tabs();if(grp.dataset.n!=ts.length){grp.dataset.n=ts.length;bt()}const on=nav.querySelector('.tab.on');if(!on)return;const sh=document.body.classList.contains('sheet'),k=on.dataset.t;
  [...grp.children].forEach(b=>{if(!b.dataset.t)return;const a=sh&&b.dataset.t===k;b.classList.toggle('on',a);b.classList.toggle('cur',!a&&b.dataset.t===k);if(a&&lt!==k)grp.scrollTo({left:b.offsetLeft-grp.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})});
- if(lt!==k){lt=k;sp.innerHTML='<b></b>';sp.firstChild.textContent=NM[k]||clean(on)}},150);
+ if(lt!==k){lt=k;sp.innerHTML='<b></b>';sp.firstChild.textContent=NM[k]||clean(on)}}
+window.__anDockSync=syncDock;
+setInterval(syncDock,150);
 /* ---- timeline ---- */
 const tp=Q('.tp'),ZS=[6,10,14,20,28,40],LW=96;let zi=2,sig='',tdrag=0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3244,7 +3246,6 @@ const set=v=>{zc.classList.toggle('off',v);b.innerHTML=v?ON:OFF;b.classList.togg
 const show=()=>{bd.innerHTML='<b>'+fs.value+'</b><small>of '+fs.max+'</small>';bd.classList.add('on');clearTimeout(t);t=setTimeout(()=>bd.classList.remove('on'),800)};
 fs.addEventListener('input',show);['dp-fp','dp-fn'].forEach(id=>{const b=$(id);b&&b.addEventListener('click',()=>setTimeout(show,40))});
 if(fl){let g=0;new MutationObserver(()=>{if(g)return;const m=/(\d+)\s*\/\s*(\d+)\s*(.*)/.exec(fl.textContent);if(!m)return;g=1;fl.innerHTML='<b>'+m[1]+'</b><small>of '+m[2]+(/hold/i.test(m[3])?' \u00b7 empty':'')+'</small>';setTimeout(()=>{g=0},0)}).observe(fl,{childList:true,characterData:true,subtree:true})}})();
-document.documentElement.classList.add('ready');
 })();
 </script>
 
@@ -3679,7 +3680,7 @@ const db=()=>new Promise((ok,no)=>{let done=0,tm=setTimeout(()=>{if(!done){done=
 const dget=async k=>{const d=await db();return new Promise((ok,no)=>{let done=0,tm=setTimeout(()=>{if(!done){done=1;ok(undefined)}},1500);try{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>{if(!done){done=1;clearTimeout(tm);ok(q.result)}};q.onerror=()=>{if(!done){done=1;clearTimeout(tm);no(q.error)}}}catch(e){if(!done){done=1;clearTimeout(tm);no(e)}}})};
 const dset=async(k,v)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
 const ddel=async k=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
-window.anReveal=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
+window.anReveal=()=>{try{window.__anBootSync&&window.__anBootSync()}catch(e){}try{if(window.PQ)window.PQ.r=null}catch(e){}requestAnimationFrame(()=>{try{window.__anBootSync&&window.__anBootSync()}catch(e){}requestAnimationFrame(()=>{document.documentElement.classList.add('ready');try{window.dispatchEvent(new Event('resize'))}catch(e){}})})};
 const go=id=>{try{sessionStorage.setItem('an_ns','1')}catch(e){}try{sessionStorage.setItem('an_pid',id)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}location.reload()};
 const home=async()=>{if(typeof XP!=='undefined'&&XP&&!confirm('An export is running. Leave anyway?'))return;if($('anh'))return;try{if(playing)$('pl').click()}catch(e){}await buildHome(true);try{if(window.anSave)await Promise.race([window.anSave(),new Promise(r=>setTimeout(r,900))])}catch(e){}paint()};
 function sheet(html,mount){const o=document.createElement('div');o.className='ans';o.innerHTML='<div class="anb">'+html+'</div>';document.body.appendChild(o);const close=()=>o.remove();o.addEventListener('pointerdown',e=>{if(e.target===o)close()});if(mount)mount(o.firstChild,close);return o}
@@ -3699,7 +3700,7 @@ async function dup(id){const a=rd(),e=a.find(p=>p.id===id);if(!e)return;const n=
 function menu(id){const e=rd().find(p=>p.id===id);if(!e)return;sheet('<h3>'+esc(e.name)+'</h3><button class="an-ab" id="m-o">Open</button><button class="an-ab" id="m-r">Rename</button><button class="an-ab" id="m-d">Duplicate</button><button class="an-ab dng" id="m-x">Delete</button><button class="an-ab" id="m-c">Cancel</button>',(b,close)=>{const g=i=>b.querySelector('#'+i);g('m-c').onclick=close;g('m-o').onclick=()=>go(id);g('m-r').onclick=()=>{close();askName('Rename project',e.name,v=>{const a=rd(),q=a.find(p=>p.id===id);if(q){q.name=v;wr(a);paint()}})};g('m-d').onclick=()=>{close();dup(id)};g('m-x').onclick=()=>{close();sheet('<h3>Delete “'+esc(e.name)+'”?</h3><div class="an-nt">This removes the project from this device. Export anything you want to keep first.</div><div class="an-bt"><button class="an-ab" id="x-c">Cancel</button><button class="an-ab dng" id="x-ok">Delete</button></div>',(b2,c2)=>{b2.querySelector('#x-c').onclick=c2;b2.querySelector('#x-ok').onclick=async()=>{try{await ddel('proj:'+id)}catch(x){}wr(rd().filter(p=>p.id!==id));c2();paint()}})}})}
 function paint(){const a=rd().sort((x,y)=>y.upd-x.upd),L=$('ah-l');if(!L)return;if(!a.length){L.innerHTML='<div class="ah-e"><b>No projects yet</b><p>Tap “New project” to pick a name, ratio and length.</p></div>';return}L.innerHTML=a.map(p=>{const k=Math.min(150/p.W,118/p.H),w=Math.round(p.W*k),h=Math.round(p.H*k);return'<div class="ah-c" data-id="'+p.id+'"><div class="ah-w"><div class="ah-t" style="width:'+w+'px;height:'+h+'px;background:'+esc(p.bg||'#fff')+'">'+(p.th?'<img alt="" src="'+p.th+'">':'')+'</div></div><div class="ah-i"><b>'+esc(p.name)+'</b><small>'+rn(p.W,p.H)+' · '+secs(p.nf,p.fps)+'s · '+p.fps+' fps</small><small>'+ago(p.upd)+'</small></div><button class="ah-m" data-m="'+p.id+'" aria-label="Project options">⋯</button></div>'}).join('')}
 async function migrate(){if(rd().length||localStorage.getItem('an_mig'))return;try{localStorage.setItem('an_mig','1')}catch(e){}try{const d=await dget('a');if(d&&d.layers&&d.layers.length){const q=d.P||{},id=uid();await dset('proj:'+id,d);wr([{id,name:'My first project',W:q.W||1080,H:q.H||1920,nf:q.nf||48,fps:q.fps||12,bg:q.bg||'#ffffff',cr:Date.now(),upd:Date.now(),th:'',blank:false,fresh:false}])}}catch(e){}}
-async function buildHome(inP){const h=document.createElement('div');h.id='anh';h.innerHTML='<div class="ah-h"><div><b>Animo</b><small>Your projects</small></div>'+(inP?'<button class="an-ab pri" id="ah-b">Back to project</button>':'')+'<button class="an-ab" id="ah-l2">Lessons</button><button class="an-ab" id="ah-g">Guide</button></div><div id="ah-l"></div><div class="ah-f"><button class="an-ab pri" id="ah-n">+ New project</button></div>';document.body.appendChild(h);const shut=()=>{h.classList.add('out');setTimeout(()=>h.remove(),180)};if(inP&&$('ah-b'))$('ah-b').onclick=shut;$('ah-n').onclick=newDlg;$('ah-g').onclick=guide;$('ah-l2').onclick=lessons;$('ah-l').onclick=e=>{const m=e.target.closest('.ah-m');if(m){e.stopPropagation();menu(m.dataset.m);return}const c=e.target.closest('.ah-c');if(c){if(inP&&c.dataset.id===ID){shut();return}go(c.dataset.id)}};try{await Promise.race([migrate(),new Promise(r=>setTimeout(r,1200))])}catch(e){}paint();if(!rd().length&&!inP)newDlg();window.anReveal()}
+async function buildHome(inP){const h=document.createElement('div');h.id='anh';h.innerHTML='<div class="ah-h"><div><b>Animo</b><small>Your projects</small></div>'+(inP?'<button class="an-ab pri" id="ah-b">Back to project</button>':'')+'<button class="an-ab" id="ah-l2">Lessons</button><button class="an-ab" id="ah-g">Guide</button></div><div id="ah-l"></div><div class="ah-f"><button class="an-ab pri" id="ah-n">+ New project</button></div>';document.body.appendChild(h);try{window.__anHomeSync&&window.__anHomeSync()}catch(e){}const shut=()=>{h.classList.add('out');setTimeout(()=>{h.remove();try{if(window.PQ)window.PQ.r=null;window.__anBootSync&&window.__anBootSync();window.dispatchEvent(new Event('resize'))}catch(e){}},180)};if(inP&&$('ah-b'))$('ah-b').onclick=shut;$('ah-n').onclick=newDlg;$('ah-g').onclick=guide;$('ah-l2').onclick=lessons;$('ah-l').onclick=e=>{const m=e.target.closest('.ah-m');if(m){e.stopPropagation();menu(m.dataset.m);return}const c=e.target.closest('.ah-c');if(c){if(inP&&c.dataset.id===ID){shut();return}go(c.dataset.id)}};try{await Promise.race([migrate(),new Promise(r=>setTimeout(r,1200))])}catch(e){}paint();try{window.__anHomeSync&&window.__anHomeSync()}catch(e){}if(!rd().length&&!inP)newDlg();window.anReveal()}
 /* ---------- GUIDE ---------- */
 const GD=[['Projects and saving','<p>The Home screen lists every project with a preview. Tap one to open it, or use ⋯ to rename, duplicate or delete.</p><p>Everything autosaves every few seconds. Tap the Animo logo (top left) to go back to Home.</p><p>In the Project tab you can rename the project and change seconds, ratio, FPS and background.</p>'],['Canvas and timeline','<p>The canvas shows the current frame. The timeline starts closed so you see the whole canvas. Tap the time chip at the bottom to open it, and ▾ to close it.</p><ul><li>Play / pause, and step one frame with ‹ ›.</li><li>Key adds a keyframe. Auto saves a key whenever you change something.</li><li>Delete removes the key on this frame. − / + / Fit zoom the timeline.</li></ul>'],['Draw ✎','<p>Open the Draw tab to sketch with pencils, pens, brushes and erasers. Drawings become layers you can move, rig and animate.</p>'],['Layers','<ul><li>+ Image adds a PNG or JPG. The top of the list is in front.</li><li>Up / Down reorder layers. Del layer removes the selected one.</li><li>+ Image sequence imports numbered frames. Draw here sketches directly on a layer.</li></ul>'],['Move','<p>Size and Turn sliders, Flip H / Flip V, Reset, and Snap 15° for neat rotation.</p>'],['Rig (bones and posing)','<ul><li>Edit bones: tap to place a joint, tap again for the bone end. Side human / Front human add a ready skeleton.</li><li>Pose: drag the blue dots to pose. With Auto-key on, each pose is saved on the current frame.</li><li>IK: drag the end of a limb and the chain follows.</li><li>Deform: pin parts of the image and bend it like rubber. Hide rig hides the dots.</li></ul>'],['Timing','<p>Easing (Smooth, Linear, Hold, Ease out) controls how motion travels between keys. Onion shows the previous frame faintly. Clear anim removes the layer’s keys. + Audio adds sound and Mute silences it.</p>'],['More tools','<ul><li>Face: add a Mouth layer with mouth shapes that follow speech.</li><li>Motion: draw a path for a layer to follow.</li><li>Cutout, Parent, Eyes, Keys, Presets, Squash, Camera, Backdrop, Look and Captions: open each tab to see its controls. The hint above the bar explains the current tool.</li><li>Shots: Cut: new shot here makes a hard cut; Open Scene edits that shot’s camera.</li><li>Video: add a reference video that follows the timeline. It is not part of the export.</li></ul>'],['Export','<p>Tap Export, then pick a preset: TikTok / Reels / Shorts, Instagram, YouTube, WhatsApp, GIF, sticker or PNG frames. Or choose Format and Quality yourself.</p><p>MP4 includes audio. Keep the screen on while exporting.</p>'],['Clean mode','<p>Clean hides the tools so you can preview. Tap the middle to play or pause, swipe to jump to the start or end, and long-press to exit.</p>'],['Tips for long projects','<ul><li>Use 12 fps for long scenes.</li><li>Keep images around 2048 px or smaller.</li><li>Close the timeline while posing, and delete layers you do not use.</li><li>Long frame-by-frame projects keep far-away drawings compressed automatically, so they do not run out of memory. Nothing to turn on.</li></ul>']];
 function guide(){if($('ang'))return;const g=document.createElement('div');g.id='ang';g.innerHTML='<div class="gh"><b>Guide</b><button class="an-ab" id="ag-t">Lessons</button><button class="an-ab pri" id="ag-x">Close</button></div><div class="gb">'+GD.map((s,i)=>'<details'+(i?'':' open')+'><summary>'+s[0]+'</summary>'+s[1]+'</details>').join('')+'</div>';document.body.appendChild(g);$('ag-x').onclick=()=>g.remove();$('ag-t').onclick=()=>{g.remove();lessons()}}
@@ -3808,8 +3809,8 @@ const br=document.querySelector('.brand');if(br&&ID)br.addEventListener('click',
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&window.anSave)window.anSave()});
 /* export presets */
 const xb=document.querySelector('#xs .xb b');if(xb){const PR=[['tt','TikTok / Reels / Shorts','v','1080','9:16','Vertical full HD MP4 with audio.'],['ig','Instagram post','v','1080','4:5,1:1','Full HD MP4 for feed posts.'],['yt','YouTube HD','v','1080','16:9','Full HD landscape MP4.'],['y4','YouTube 4K','v','2160','16:9','4K MP4. Slower and needs a strong phone.'],['wa','WhatsApp / quick share','v','720','','Smaller MP4 that sends fast.'],['gf','Small GIF','g','480','','Looping GIF, good for chats.'],['st','Sticker (transparent GIF)','gt','480','','GIF with a see-through background.'],['pn','PNG frames for editing','p','1080','','One transparent PNG per frame in a ZIP.']];xb.insertAdjacentHTML('afterend','<label class="fld an-xp">Preset<select id="xp"><option value="">Custom</option>'+PR.map(p=>'<option value="'+p[0]+'">'+p[1]+'</option>').join('')+'</select></label><div id="xpn"></div>');const xp=$('xp'),nt=$('xpn');let busy=0;const note=()=>{const p=PR.find(q=>q[0]===xp.value);if(!p){nt.textContent='';return}const cur=rn(P.W,P.H);nt.textContent=p[4]&&p[4].split(',').indexOf(cur)<0?'Made for '+p[4].replace(',',' or ')+' but this project is '+cur+'. It still exports fine. '+p[5]:p[5]};const ap=()=>{const p=PR.find(q=>q[0]===xp.value);if(p){busy=1;$('xf').value=p[2];$('xq').value=p[3];['xf','xq'].forEach(i=>$(i).dispatchEvent(new Event('change')));try{xInfo()}catch(e){}busy=0}note();try{localStorage.setItem('an_xp',xp.value)}catch(e){}};xp.onchange=ap;['xf','xq'].forEach(i=>$(i).addEventListener('change',()=>{if(!busy){xp.value='';note()}}));const exb=$('ex');if(exb)exb.addEventListener('click',()=>{let v='';try{v=localStorage.getItem('an_xp')||''}catch(e){}if(v&&PR.some(q=>q[0]===v)){xp.value=v;ap()}})}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setup();if(!ID)buildHome()});else{setup();if(!ID)buildHome()}
-if(ID){const t0=Date.now(),iv=setInterval(()=>{let ok=false;try{ok=ASR&&$('grp')&&$('mini')&&$('t2')}catch(e){}if(ok||Date.now()-t0>2300){clearInterval(iv);window.anReveal()}},50)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setup();try{window.__anBootSync&&window.__anBootSync()}catch(e){}if(!ID)buildHome()});else{setup();try{window.__anBootSync&&window.__anBootSync()}catch(e){}if(!ID)buildHome()}
+if(ID){const t0=Date.now(),iv=setInterval(()=>{let ok=false;try{window.__anBootSync&&window.__anBootSync();ok=ASR&&$('grp')&&$('grp').children.length&&$('mini')&&$('t2')}catch(e){}if(ok||Date.now()-t0>1200){clearInterval(iv);window.anReveal()}},50)}
 if(ID){let done=0;try{done=localStorage.getItem(TUR)}catch(e){}try{const rl=sessionStorage.getItem('an_les');if(rl){sessionStorage.removeItem('an_les');setTimeout(()=>play(rl),1200)}}catch(e){}if(!done)setTimeout(()=>{if(!$('anh')&&!$('antr'))play('intro')},1600)}
 })();
 </script>
@@ -4037,13 +4038,18 @@ body.clean>#dk-side,body.fs>#dk-side,body.clean>#grp,body.fs>#grp{display:none!i
 (function(){
 var $=function(i){return document.getElementById(i)};
 /* wrap the tool title + panel in one side column (invisible on phones) */
-function wrap(){var sub=$('sub'),pn=document.querySelector('section.panels');if(!sub||!pn||$('dk-side'))return;
- var a=document.createElement('aside');a.id='dk-side';a.style.display='contents';pn.before(a);a.appendChild(sub);a.appendChild(pn);
- var m=matchMedia('(min-width:1000px) and (min-height:560px)');var f=function(){a.style.display=m.matches?'':'contents'};f();(m.addEventListener?m.addEventListener('change',f):m.addListener(f))}
+var dkStarted=false,dkMedia=null;
+function wrap(){var sub=$('sub'),pn=document.querySelector('section.panels');if(!sub||!pn)return;
+ if(!$('dk-side')){var a=document.createElement('aside');a.id='dk-side';a.style.display='contents';pn.before(a);a.appendChild(sub);a.appendChild(pn);
+  dkMedia=matchMedia('(min-width:1000px) and (min-height:560px)');var f=function(){a.style.display=dkMedia.matches?'':'contents';syncDesk()};dkMedia.addEventListener?dkMedia.addEventListener('change',f):dkMedia.addListener(f)}
+ var side=$('dk-side');if(side)side.style.display=anDesk()?'':'contents'}
 /* open the timeline + first tool when the laptop layout starts */
-function start(){if(!anDesk())return;var b=document.body;b.classList.add('tlo');b.classList.add('sheet');
- var g=$('grp');if(g&&!document.querySelector('nav.tabs .tab.on')){var t=g.querySelector('[data-t="ly"]');if(t)t.click()}b.classList.add('tlo');b.classList.add('sheet')}
-var n=0,iv=setInterval(function(){n++;if($('sub')&&document.querySelector('section.panels')&&$('grp')&&$('grp').querySelector('[data-t]')){clearInterval(iv);wrap();start()}else if(n>60)clearInterval(iv)},150);
+function syncDesk(){wrap();if(!anDesk()){dkStarted=false;return}var b=document.body;b.classList.add('tlo');b.classList.add('sheet');
+ if(!dkStarted){dkStarted=true;var g=$('grp'),act=document.querySelector('nav.tabs .tab.on');if(g&&(!act||(act.dataset.t==='rig'&&typeof mode!=='undefined'&&mode==='move'))){var t=g.querySelector('[data-t="ly"]');if(t)t.click()}}b.classList.add('tlo');b.classList.add('sheet')}
+window.__anDeskSync=syncDesk;
+syncDesk();
+window.addEventListener('resize',syncDesk);
+var n=0,iv=setInterval(function(){n++;if($('sub')&&document.querySelector('section.panels')&&$('grp')&&$('grp').querySelector('[data-t]')){clearInterval(iv);syncDesk()}else if(n>60)clearInterval(iv)},150);
 /* tooltips with shortcuts */
 [['un','Undo (Ctrl+Z)'],['re','Redo (Ctrl+Shift+Z)'],['ex','Export (Ctrl+E)'],['cl','Clean preview (C)'],['pl','Play / pause (Space)'],['ky','Add key (K)'],['dk','Delete key (Del)'],['t-pv','Previous frame (←)'],['t-nx','Next frame (→)']].forEach(function(x){var e=$(x[0]);if(e)e.title=x[1]});
 /* shortcuts cheat sheet */
@@ -4169,7 +4175,10 @@ function setup(){const h=document.getElementById('anh');if(!h)return false;L=doc
  q=bar.querySelector('#ah-q');sk=bar.querySelector('#ah-s');q.oninput=apply;sk.onchange=()=>{mv();apply()};
  L.addEventListener('scroll',()=>hd.classList.toggle('sc',L.scrollTop>4),{passive:true});
  mo=new MutationObserver(refresh);mo.observe(L,{childList:true});refresh();return true}
-const iv=setInterval(()=>{if(setup()||++tries>60)clearInterval(iv)},300);
+window.__anHomeSync=setup;
+setup();
+new MutationObserver(()=>{setup()}).observe(document.body,{childList:true});
+const iv=setInterval(()=>{if(setup()||++tries>30)clearInterval(iv)},300);
 })();
 </script>
 <style id="fix-frames">
@@ -5071,7 +5080,9 @@ function au(){if($('u2au'))return;const a=document.querySelector('.tab[data-t="a
  t.style.setProperty('--ic',P("<path d='M9 18V6l11-2v12'/><circle cx='6' cy='18' r='3'/><circle cx='17' cy='16' r='3'/>"));
  t.onclick=()=>{const b=$('au');if(b)b.click()};if(d)d.after(t);else nav.appendChild(t)}
 const go=()=>{const x=$('u2au');if(x)x.remove();[ly,tf].forEach(f=>{try{f()}catch(e){}})};
-[400,1200,3000].forEach(t=>setTimeout(go,t));
+window.__anUi2Sync=go;
+go();
+[150,500,1200].forEach(t=>setTimeout(go,t));
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;go()});
  const n=$('ant-n'),c=$('ant-c');if(n&&c){const m=n.textContent.match(/(\d+)\D+(\d+)/);if(m)c.style.setProperty('--p',(m[1]/m[2]*100)+'%')}}).observe(document.body,{childList:true,subtree:true});
 })();
@@ -5128,7 +5139,8 @@ html body #p-ly #ly:not(:has(*:not(.an-qt))){display:none!important}
 (function(){var R=/^(Add a PNG to begin|Layers . top is in front|Pick a layer, tap|Touch a part of the picture|Add a layer first|Select a layer first|Cutout Studio opens|One motion per layer)/i,T=0;
 function sweep(){T=0;try{document.querySelectorAll('.panels div,.panels span,#dk-side div,#dk-side span').forEach(function(e){if(e.childElementCount>1||e.closest('button,label,select,#sub'))return;var s='';e.childNodes.forEach(function(n){if(n.nodeType===3)s+=n.textContent});s=s.trim();if(s&&R.test(s))e.classList.add('an-qt')})}catch(x){}}
 function q(){if(!T)T=setTimeout(sweep,350)}
-function init(){sweep();['pointerup','click'].forEach(function(n){document.addEventListener(n,function(){setTimeout(sweep,120)},{passive:true,capture:true})});setTimeout(sweep,800)}
+window.__anCleanSync=sweep;
+function init(){sweep();['pointerup','click'].forEach(function(n){document.addEventListener(n,function(){setTimeout(sweep,120)},{passive:true,capture:true})});setTimeout(sweep,400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 </script>
 <script>/* ===== Rig my drawing: send a Draw-mode layer to Claude with a motion request ===== */
@@ -5220,7 +5232,15 @@ let q=[],on=0;const run=()=>{on=0;const a=q;q=[];a.forEach(w)};
 new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>q.push(n));if(m.type==='characterData')q.push(m.target)}if(!on&&q.length){on=1;requestAnimationFrame(run)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 document.querySelectorAll('button').forEach(t)})();</script>
 <style>
-#an-offline{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:2147481400;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(22,26,33,.92);color:#f5c451;border:1px solid rgba(245,196,81,.35);font-size:11.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+html,body{width:100%;max-width:100vw;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+@media (pointer:coarse){
+  .anb input[type=text],.anb input[type=number],.anb select,#ah-bar input,#p-pj input[type=text],#p-pj input[type=number],#p-cap textarea{font-size:16px}
+}
+@media (max-width:999px){
+  .panels:has(#p-bd:not([hidden])),.panels:has(#p-shc:not([hidden])),.panels:has(#p-cap:not([hidden])),.panels:has(#p-lk:not([hidden])),.panels:has(#p-tf:not([hidden])){height:min(40dvh,300px)!important}
+}
+#an-offline{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translate(-50%,-6px);z-index:2147481400;display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(22,26,33,.94);color:#f5c451;border:1px solid rgba(245,196,81,.35);font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.38);opacity:0;pointer-events:auto;transition:opacity .22s,transform .22s}
+#an-offline.on{opacity:1;transform:translate(-50%,0)}
 #an-offline[hidden],body.clean #an-offline{display:none!important}
 #an-offline i{width:7px;height:7px;border-radius:50%;background:#f5c451;display:block}
 #an-pwa-home{display:inline-flex;align-items:center;gap:6px}
@@ -5324,19 +5344,67 @@ document.querySelectorAll('button').forEach(t)})();</script>
 
   var offEl=document.createElement('div');
   offEl.id='an-offline';
-  offEl.innerHTML='<i></i><span>Offline mode · Saving locally</span>';
-  function syncOnline(){
-    offEl.hidden=navigator.onLine!==false;
-  }
+  offEl.hidden=true;
+  offEl.innerHTML='<i></i><span>Offline · Saving locally</span>';
   document.body.appendChild(offEl);
-  syncOnline();
-  window.addEventListener('online',syncOnline);
-  window.addEventListener('offline',syncOnline);
+  var offTimer=0,lastOffline=false;
+  function hideOffline(){
+    clearTimeout(offTimer);
+    offEl.classList.remove('on');
+    setTimeout(function(){if(!offEl.classList.contains('on'))offEl.hidden=true},240);
+  }
+  function showOfflineBriefly(){
+    clearTimeout(offTimer);
+    offEl.hidden=false;
+    requestAnimationFrame(function(){offEl.classList.add('on')});
+    offTimer=setTimeout(hideOffline,3000);
+  }
+  offEl.addEventListener('click',hideOffline);
+  function syncOnline(fromEvent){
+    var offline=navigator.onLine===false;
+    if(!offline){
+      lastOffline=false;
+      hideOffline();
+    }else if(!lastOffline||fromEvent==='offline'){
+      lastOffline=true;
+      showOfflineBriefly();
+    }
+  }
+  syncOnline('init');
+  window.addEventListener('online',function(){syncOnline('online')});
+  window.addEventListener('offline',function(){syncOnline('offline')});
+  window.addEventListener('focus',function(){syncOnline('focus')});
+  window.addEventListener('pageshow',function(){syncOnline('pageshow')});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncOnline('vis')});
+
+  window.__anBootSync=function(){
+    try{window.__anDockSync&&window.__anDockSync()}catch(e){}
+    try{window.__anUi2Sync&&window.__anUi2Sync()}catch(e){}
+    try{window.__anDeskSync&&window.__anDeskSync()}catch(e){}
+    try{window.__anDockSync&&window.__anDockSync()}catch(e){}
+    try{window.__anHomeSync&&window.__anHomeSync()}catch(e){}
+    try{window.__anCleanSync&&window.__anCleanSync()}catch(e){}
+    try{syncInstallUI()}catch(e){}
+  };
+
+  var rTimer=0;
+  function refitCanvas(){
+    clearTimeout(rTimer);
+    rTimer=setTimeout(function(){
+      try{if(window.PQ)window.PQ.r=null}catch(e){}
+      try{window.dispatchEvent(new Event('resize'))}catch(e){}
+    },40);
+  }
+  new MutationObserver(refitCanvas).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('orientationchange',refitCanvas);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',refitCanvas);
 
   new MutationObserver(function(){
     syncInstallUI();
   }).observe(document.body,{childList:true});
-  syncInstallUI();
+
+  window.__anBootSync();
+  if(!window.ANID&&document.getElementById('anh'))window.anReveal();
 })();
 </script>
 </body></html>
