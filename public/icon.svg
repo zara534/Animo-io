@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b95ff"/>
+      <stop offset="0.55" stop-color="#3a6df0"/>
+      <stop offset="1" stop-color="#2447b8"/>
+    </linearGradient>
+    <mask id="cut-next" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="#ffffff"/>
+      <rect x="48" y="31" width="48" height="58" rx="10" fill="#000000"/>
+    </mask>
+    <mask id="cut-play" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="#ffffff"/>
+      <path d="M63 47v26l22-13z" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <g transform="translate(60 60) skewY(-14) translate(-60 -60)">
+    <rect x="24" y="31" width="48" height="58" rx="10" fill="#ffffff" fill-opacity="0.24" mask="url(#cut-next)"/>
+    <rect x="36" y="31" width="48" height="58" rx="10" fill="#ffffff" fill-opacity="0.50" mask="url(#cut-next)"/>
+    <rect x="48" y="31" width="48" height="58" rx="10" fill="#ffffff" mask="url(#cut-play)"/>
+  </g>
+</svg>

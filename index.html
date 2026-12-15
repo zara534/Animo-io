@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><script>(function(){try{if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}if('caches' in window&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}}catch(e){}})();</script><script>/* hosted preview: route file saves through the viewer download prompt */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script>/* hosted preview: route file saves through the viewer download prompt */
 (function(){var OK=/\.(gif|png|jpe?g|webp|mp4|webm|mov|txt|json|md|docx|pptx|epub|csv|ttf|html|svg|pdf|xlsx|zip|fig)$/i;
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a||!/^blob:/.test(a.href)||!window.claude||!window.claude.use)return;
 e.preventDefault();e.stopPropagation();var n=a.download||'animo.txt',u=a.href;
@@ -73,6 +73,15 @@ var st0=function(){if(t0)return;t0=Date.now();setTimeout(chk,1600)};requestAnima
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0e1014">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Animo">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
 <title>Animo</title><style>html:not(.ready) body{opacity:0}body{transition:opacity .25s}body:not(.tlo) .tp,nav.tabs{display:none!important}</style><script>setTimeout(function(){document.documentElement.classList.add("ready")},window.AN_SKIP?800:1600)</script>
 <style>
 :root{--bg:#eef0f4;--pn:#fff;--p2:#f1f3f7;--ln:#d9dde5;--fg:#16181d;--mu:#6b7384;--ac:#3a6df0;--or:#e8940c;color-scheme:light}
@@ -3571,9 +3580,9 @@ deco();upd();
 #anh,.ans,#ang,#antr{font-family:inherit;color:var(--fg);-webkit-tap-highlight-color:transparent}
 #anh{position:fixed;inset:0;z-index:2147481000;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #anh[hidden]{display:none}
-.ah-h{display:flex;align-items:center;gap:12px;padding:16px 16px 8px}
+.ah-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 16px 8px}
 .ah-h b{display:block;font-size:24px;letter-spacing:.3px}.ah-h small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
-.ah-h .an-ab{margin-left:8px}.ah-h>div{flex:1}
+.ah-h .an-ab{margin-left:0}.ah-h>div{flex:1 1 120px}
 #ah-l{flex:1;overflow-y:auto;padding:8px 16px 120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;-webkit-overflow-scrolling:touch}
 .ah-c{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:14px;overflow:hidden;cursor:pointer}
 .ah-w{height:140px;display:flex;align-items:center;justify-content:center;background:var(--p2)}
@@ -5210,4 +5219,124 @@ w=n=>{if(n.nodeType===3){t(n.parentElement&&n.parentElement.closest('button'));r
 let q=[],on=0;const run=()=>{on=0;const a=q;q=[];a.forEach(w)};
 new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>q.push(n));if(m.type==='characterData')q.push(m.target)}if(!on&&q.length){on=1;requestAnimationFrame(run)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 document.querySelectorAll('button').forEach(t)})();</script>
+<style>
+#an-offline{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:2147481400;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(22,26,33,.92);color:#f5c451;border:1px solid rgba(245,196,81,.35);font-size:11.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+#an-offline[hidden],body.clean #an-offline{display:none!important}
+#an-offline i{width:7px;height:7px;border-radius:50%;background:#f5c451;display:block}
+#an-pwa-home{display:inline-flex;align-items:center;gap:6px}
+#an-pwa-home[hidden],#an-pwa-pj[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  if('serviceWorker' in navigator){
+    var regSW=function(){
+      try{
+        navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});
+      }catch(e){}
+    };
+    if(document.readyState==='complete')regSW();
+    else window.addEventListener('load',regSW,{once:true});
+  }
+
+  var deferredPrompt=null;
+  var isStandalone=false;
+  try{
+    isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  }catch(e){}
+  var ua=(window.navigator.userAgent||'').toLowerCase();
+  var isIOS=/iphone|ipad|ipod/.test(ua);
+
+  function showIOSGuide(){
+    if(document.getElementById('an-ios-pwa'))return;
+    var o=document.createElement('div');
+    o.id='an-ios-pwa';
+    o.className='ans';
+    o.innerHTML='<div class="anb"><h3>Install Animo on iPhone / iPad</h3>'+
+      '<div class="an-nt">Use Animo full screen and offline anytime:</div>'+
+      '<div class="an-nt">1. Tap the <strong>Share</strong> button in Safari\'s toolbar.<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.</div>'+
+      '<div class="an-bt"><button class="an-ab pri" id="an-ios-ok">Got it</button></div></div>';
+    document.body.appendChild(o);
+    var close=function(){o.remove()};
+    o.addEventListener('pointerdown',function(e){if(e.target===o)close()});
+    o.querySelector('#an-ios-ok').onclick=close;
+  }
+
+  async function triggerInstall(){
+    if(deferredPrompt){
+      try{
+        await deferredPrompt.prompt();
+        var res=await deferredPrompt.userChoice;
+        if(res&&res.outcome==='accepted'){
+          isStandalone=true;
+          deferredPrompt=null;
+        }
+      }catch(e){}
+      syncInstallUI();
+    }else if(isIOS){
+      showIOSGuide();
+    }
+  }
+
+  function syncInstallUI(){
+    var canShow=!isStandalone&&(!!deferredPrompt||isIOS);
+    var label=deferredPrompt?'Install App':'Install on iOS';
+    var ah=document.querySelector('#anh .ah-h');
+    if(ah){
+      var hb=document.getElementById('an-pwa-home');
+      if(!hb){
+        hb=document.createElement('button');
+        hb.id='an-pwa-home';
+        hb.className='an-ab pri';
+        hb.onclick=triggerInstall;
+        var g=ah.querySelector('#ah-g');
+        if(g)ah.insertBefore(hb,g);
+        else ah.appendChild(hb);
+      }
+      hb.textContent=label;
+      hb.hidden=!canShow;
+    }
+    var pj=document.getElementById('p-pj');
+    if(pj){
+      var pb=document.getElementById('an-pwa-pj');
+      if(!pb){
+        var row=pj.querySelector('.row:last-of-type')||pj;
+        pb=document.createElement('button');
+        pb.id='an-pwa-pj';
+        pb.className='pri';
+        pb.onclick=triggerInstall;
+        row.appendChild(pb);
+      }
+      pb.textContent=label;
+      pb.hidden=!canShow;
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    syncInstallUI();
+  });
+  window.addEventListener('appinstalled',function(){
+    isStandalone=true;
+    deferredPrompt=null;
+    syncInstallUI();
+  });
+
+  var offEl=document.createElement('div');
+  offEl.id='an-offline';
+  offEl.innerHTML='<i></i><span>Offline mode · Saving locally</span>';
+  function syncOnline(){
+    offEl.hidden=navigator.onLine!==false;
+  }
+  document.body.appendChild(offEl);
+  syncOnline();
+  window.addEventListener('online',syncOnline);
+  window.addEventListener('offline',syncOnline);
+
+  new MutationObserver(function(){
+    syncInstallUI();
+  }).observe(document.body,{childList:true});
+  syncInstallUI();
+})();
+</script>
 </body></html>
