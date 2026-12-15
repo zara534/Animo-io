@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('Static site ready')\"",
+    "build": "node -e \"const fs=require('fs'),p=require('path');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');if(fs.existsSync('public'))for(const f of fs.readdirSync('public'))fs.copyFileSync(p.join('public',f),p.join('dist',f));console.log('Built dist/')\"",
     "lint": "node --check server.js"
   },
   "dependencies": {
